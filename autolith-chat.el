@@ -209,13 +209,16 @@
                (if exception (setq al-expanded (delete key al-expanded)) (push key al-expanded))
                (al-render)))
     (insert "\n") (when open (mapc #'al-tool-row rows)) (insert "\n")))
-(defun al-inline-images (body)
+(defvar-local al-open-images nil)
+(defun al-inline-images (body record-id)
   "Decorate local Markdown images without replacing the underlying text."
   (if (not (and (display-images-p) (string-match-p "!\\[" body))) body
     (let ((out (copy-sequence body)) (pos 0) (case-fold-search t)
           (width (window-body-width (get-buffer-window (current-buffer)) t)))
       (while (string-match "!\\[[^]\n]*\\](\\([^()\n]+\\.\\(?:png\\|jpe?g\\|gif\\|webp\\)\\))" body pos)
-        (let ((path (match-string 1 body)) (start (match-beginning 0)))
+        (let* ((path (match-string 1 body)) (start (match-beginning 0))
+               (alt (substring body (+ start 2) (- (match-beginning 1) 2)))
+               (key (list record-id start path)))
           (setq pos (match-end 0))
           (when (and (not (string-match-p ":" path))
                      (not (file-remote-p default-directory))
@@ -224,13 +227,19 @@
               (let ((file (file-truename (expand-file-name path))))
                 (when (and (file-in-directory-p file default-directory) (file-regular-p file)
                            (< (file-attribute-size (file-attributes file)) (* 16 1024 1024)))
-                  (when-let* ((image (create-image file nil nil :max-width (max 64 (- width 40))
-                                                  :max-height (max 100 (- (window-body-height (get-buffer-window (current-buffer)) t) 64)))))
-                    (remove-text-properties start pos '(line-prefix nil wrap-prefix nil) out)
-                    (add-text-properties start pos
-                                         (list 'display image 'button t 'category 'default-button
-                                               'help-echo "Enter 또는 클릭으로 원본 보기" 'follow-link t
-                                               'action (lambda (_) (find-file-other-window file))) out))))))))
+                (let ((image (when (member key al-open-images)
+                               (create-image file nil nil :max-width (max 64 (- width 40))
+                                             :max-height (max 100 (- (window-body-height (get-buffer-window (current-buffer)) t) 64))))))
+                  (remove-text-properties start pos '(line-prefix nil wrap-prefix nil) out)
+                  (add-text-properties
+                   start pos
+                   (list 'display (or image (propertize (concat "▸ 이미지 · " (if (string-blank-p alt) (file-name-nondirectory path) alt)) 'face 'link))
+                         'button t 'category 'default-button 'follow-link t
+                         'help-echo (if image "이미지 접기" "이미지 펼치기")
+                         'action (lambda (_)
+                                   (if image (setq al-open-images (delete key al-open-images))
+                                     (cl-pushnew key al-open-images :test #'equal))
+                                   (al-render))) out))))))))
       out)))
 (defun al-reflow-chat (window)
   (with-current-buffer (window-buffer window)
@@ -287,7 +296,7 @@
                                                     'line-prefix (propertize " " 'display '(space :align-to (- right 18)))))
                                   (t (al-label "  Autolith  " '(:inherit font-lock-function-name-face :inverse-video t))))
                            "   " (format-time-string "%H:%M" (- (plist-get r :time) 2208988800)) "\n\n"
-                           (al-inline-images (if mine (al-request-text s) (al-body r s))) "\n\n"))))))
+                           (al-inline-images (if mine (al-request-text s) (al-body r s)) (plist-get r :id)) "\n\n"))))))
     )
     (when tools (al-group (nreverse tools)))
     (goto-char (cond ((eq move 'top) 1) (follow (point-max)) (t (min old (point-max)))))
