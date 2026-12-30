@@ -214,16 +214,20 @@
       (while (string-match "!\\[[^]\n]*\\](\\([^()\n]+\\.\\(?:png\\|jpe?g\\|gif\\|webp\\)\\))" body pos)
         (let ((path (match-string 1 body)) (start (match-beginning 0)))
           (setq pos (match-end 0))
-          (when (and (not (file-name-absolute-p path)) (not (string-match-p ":" path))
+          (when (and (not (string-match-p ":" path))
                      (not (file-remote-p default-directory))
                      (not (get-text-property start 'face body)))
             (ignore-errors
               (let ((file (file-truename (expand-file-name path))))
                 (when (and (file-in-directory-p file default-directory) (file-regular-p file)
                            (< (file-attribute-size (file-attributes file)) (* 16 1024 1024)))
-                  (when-let* ((image (create-image file nil nil :max-width (max 64 (- width 40)) :max-height 330)))
+                  (when-let* ((image (create-image file nil nil :max-width (max 64 (- width 40))
+                                                  :max-height (max 100 (- (window-body-height (get-buffer-window (current-buffer)) t) 64)))))
                     (remove-text-properties start pos '(line-prefix nil wrap-prefix nil) out)
-                    (add-text-properties start pos (list 'display image 'help-echo path) out))))))))
+                    (add-text-properties start pos
+                                         (list 'display image 'button t 'category 'default-button
+                                               'help-echo "Enter 또는 클릭으로 원본 보기" 'follow-link t
+                                               'action (lambda (_) (find-file-other-window file))) out))))))))
       out)))
 (defun al-reflow-chat (window)
   (with-current-buffer (window-buffer window)

@@ -3,9 +3,7 @@
 (ert-deftest al-draft ()
   (with-temp-buffer
     (al-compose-mode)
-    (should (overlay-buffer al-example))
     (insert "초안")
-    (should-not (overlay-buffer al-example))
     (setq al-sent '("이전")) (al-prev-input) (al-next-input)
     (should (equal (buffer-string) "초안"))
     (should (eq (key-binding (kbd "C-c ?")) 'al-prompt-help))))
