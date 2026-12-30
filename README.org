@@ -1,0 +1,18 @@
+#+title: Autolith for Emacs 0.1.0
+
+Emacs 30.1 이상에서 로컬 Autolith World에 연결한다. 패키지 디렉터리를 load-path에 추가하고 (require 'autolith)로 불러온다. Doom에서는 autolith.el 파일을 autoload 대상으로 지정해도 된다.
+
+* 대화
+M-x autolith로 프로젝트를 열고 채널을 선택한다. 대화에서 m으로 입력창에 돌아간다. Evil 일반 모드에서는 i를 눌러 입력한다. 예문 위에 바로 작성하고 Enter로 보낸다.
+
+- 작업 중 Enter: 대기열 등록. M-Enter: 현재 작업에 추가 지시.
+- Shift+Enter 또는 C-j: 줄바꿈. M-p, M-n: 이 세션의 이전 입력과 초안.
+- @ 또는 C-c f: 파일 경로만 삽입. M-x al-source: 선택한 텍스트 또는 현재 파일 경로를 초안에 추가.
+- 빈 줄에서 / 또는 C-c /: 명령 선택. C-c v: 전송할 채널과 본문 확인.
+- C-c ?: 도움말. C-c h: 전체 프로젝트. C-c g: 재연결.
+- 연결이 끊긴 시점에 전송 중이었다면 채널 기록을 확인한 뒤 재전송한다.
+
+* 업데이트 점검
+저장소에서 make check로 오프라인 ERT와 로컬 서비스 조회를 실행한다. make test는 모의 전송·스트리밍과 프로토콜 검증만, make live는 실제 서버 연결·목록·기록 조회만 수행한다. AUTOLITH_TEST_CHANNEL로 조회 대상을 지정할 수 있다.
+
+검증 환경은 Autolith 0.81.2, 로컬 프로토콜 v2다. autolith-compat.el에 지원 버전과 필수 메서드, 필드 표를 둔다. 새 버전은 autolith-transport.el의 프레임과 autolith-protocol.el의 이벤트를 확인한 뒤 지원 목록에 추가한다. 서브에이전트 시작 시 이름은 child.spawn 결과 문구에 의존하며 형식이 바뀌면 이름 없이 표시한다.
