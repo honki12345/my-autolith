@@ -29,3 +29,11 @@
         (al-render)
         (should (= 100 (window-start))) (should (= 120 (point)))
         (al-render 'bottom) (should (= (point) (point-max)))))))
+
+(ert-deftest al-tree-order ()
+  (let* ((rows '((:channel-id "c" ":parent" "b") (:channel-id "a") (:channel-id "b" ":parent" "a") (:channel-id "d" ":parent" "a")))
+         (tree (al-tree-rows rows)))
+    (should (equal (mapcar #'al-id tree) '("a" "b" "c" "d")))
+    (should (equal (plist-get (nth 2 tree) :tree-prefix) "│  └─ "))
+    (cl-letf (((symbol-function 'al-running-p) (lambda (id) (equal id "c"))))
+      (should (equal (mapcar #'al-id (al-tree-rows rows t)) '("a" "b" "c"))))))
