@@ -18,7 +18,7 @@
   ;; Wait outside the process filter so C-g can dismiss the picker normally.
   (unless (equal target (al-controls--target))
     (user-error "연결이나 채널이 바뀌었어. 다시 선택해 줘"))
-  (let ((write (memq method '(:set-setting :job-cancel)))
+  (let ((write (memq method '(:set-setting :job-cancel :cancel-input :submit)))
         (proc al-process) done reply fault)
     (al-call method (append (list :channel-id (car target) :subscription-id (cadr target))
                             (when write (list :operation-id (al-operation))) args)

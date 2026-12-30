@@ -82,5 +82,6 @@
 (mapc #'al-load-module '("protocol" "agent" "prompt" "chat" "org" "render" "workspace"))
 (al-load-module "controls")
 (al-load-module "motion")
+(al-load-module "queue")
 (provide 'autolith)
 ;;; autolith.el ends here
