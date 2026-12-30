@@ -16,3 +16,16 @@
         (with-current-buffer (al-buffer "one")
           (setq al-ready t al-state '(":turn-state" ":running")))
         (should (al-running-p "one"))))))
+
+(ert-deftest al-scroll-during-stream ()
+  (save-window-excursion
+    (with-temp-buffer
+      (switch-to-buffer (current-buffer))
+      (let ((data (list :text (apply #'concat (make-list 150 "한 줄\n")))))
+        (setq al-records (list (list :id 1 :kind :output :time 4007605000 :data data)))
+        (al-render 'bottom)
+        (goto-char 120) (set-window-start nil 100)
+        (plist-put data :text (concat (plist-get data :text) "추가"))
+        (al-render)
+        (should (= 100 (window-start))) (should (= 120 (point)))
+        (al-render 'bottom) (should (= (point) (point-max)))))))
