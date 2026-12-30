@@ -80,5 +80,6 @@
     (al-connect (lambda () (al-call :subscribe '(:subscription-id "1" :topics (:world-changed))
                                     (lambda (_) (al-refresh)))))))
 (mapc #'al-load-module '("protocol" "agent" "prompt" "chat" "org" "render" "workspace"))
+(al-load-module "controls")
 (provide 'autolith)
 ;;; autolith.el ends here

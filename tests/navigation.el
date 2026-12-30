@@ -1,0 +1,18 @@
+;;; navigation.el --- Test actual panel transitions -*- lexical-binding: t; -*-
+(require 'ert)
+(ert-deftest al-channel-choice ()
+  (let* ((al-session t) (al-current "one") (al-left t) (al-right nil)
+         (al-directory '((:kind :channel :channel-id "one" :title "하나")
+                         (:kind :channel :channel-id "two" :title "둘")))
+         (al-live '((:channel-id "one" :state :idle) (:channel-id "two" :state :active))))
+    (save-window-excursion
+      (cl-letf (((symbol-function 'al-start) #'ignore))
+        (al-visit "one") (insert "초안")
+        (al-go-pane 1) (call-interactively (key-binding "j")) (al-panels)
+        (call-interactively (key-binding (kbd "RET")))
+        (should (equal al-current "two")) (should (al-running-p "two"))
+        (al-go-pane 1) (call-interactively (key-binding "k")) (push-button)
+        (should (equal (buffer-string) "초안"))
+        (with-current-buffer (al-buffer "one")
+          (setq al-ready t al-state '(":turn-state" ":running")))
+        (should (al-running-p "one"))))))
