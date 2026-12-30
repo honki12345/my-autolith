@@ -49,7 +49,7 @@
 (defun al-prompt-help ()
   (interactive)
   (with-help-window "*Autolith 입력 도움말*"
-    (princ "메시지를 쓰고 Enter로 보내기\n\n작업 중 Enter     대기열에 추가\nM-Enter            현재 작업에 추가 지시\nShift+Enter        줄바꿈 (C-j)\nC-c v              전송할 내용과 채널 확인\nM-p / M-n          이전 입력 / 다음 입력 또는 초안\n@ 또는 C-c f       파일 경로 삽입\n/ 또는 C-c /       명령 선택\nC-c C-o            대화와 입력칸 사이 이동\nC-c h              전체 프로젝트\nC-c C-k            현재 작업 중단 확인\n\nq로 닫기")))
+    (princ "메시지를 쓰고 Enter로 보내기\n\n작업 중 Enter     대기열에 추가\nM-Enter            현재 작업에 추가 지시\nShift+Enter        줄바꿈 (C-o)\nC-h/j/k/l          왼쪽 / 아래 / 위 / 오른쪽 창\nC-c v              미리보기\nM-p / M-n          이전 입력 / 다음 입력 또는 초안\n@ 또는 C-c f       파일 경로 삽입\n/ 또는 C-c /       명령 선택\nC-c h              전체 프로젝트\nC-c C-k            현재 작업 중단 확인\n\nq로 닫기")))
 (defun al-prompt-header ()
   (let* ((host (al-find al-id al-live)) (busy (eq (plist-get host :state) :active))
          (normal (and (boundp 'evil-state) (eq evil-state 'normal))))
@@ -81,7 +81,7 @@
   (al-prompt)
   (when (fboundp 'evil-insert-state) (evil-insert-state)))
 (defconst al-input-keys
-  '(("RET" . al-submit) ("<return>" . al-submit) ("S-<return>" . newline) ("C-j" . newline)
+  '(("RET" . al-submit) ("<return>" . al-submit) ("S-<return>" . newline) ("C-o" . newline)
     ("C-c t" . al-toggle-output) ("C-c ?" . al-prompt-help) ("C-c v" . al-prompt-review) ("C-c /" . al-command)
     ("C-c C-c" . al-submit) ("C-c C-k" . al-stop) ("C-c g" . al-reconnect) ("C-c h" . al-back)
     ("C-c l" . al-toggle-left) ("C-c r" . al-toggle-right) ("C-c s" . al-search) ("C-c f" . al-file)

@@ -81,5 +81,6 @@
                                     (lambda (_) (al-refresh)))))))
 (mapc #'al-load-module '("protocol" "agent" "prompt" "chat" "org" "render" "workspace"))
 (al-load-module "controls")
+(al-load-module "motion")
 (provide 'autolith)
 ;;; autolith.el ends here
