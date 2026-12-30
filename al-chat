@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+root=$(dirname "$(realpath "$0")")
+export AL_TERMINAL_CHANNEL="${1:-}"
+exec emacs -Q -nw -l "$root/autolith.el" -l "$root/terminal.el"

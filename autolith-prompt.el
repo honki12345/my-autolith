@@ -53,7 +53,7 @@
 (defun al-prompt-header ()
   (let* ((host (al-find al-id al-live)) (busy (eq (plist-get host :state) :active))
          (normal (and (boundp 'evil-state) (eq evil-state 'normal))))
-    (concat "  " (al-label (if normal "i 입력 시작" "메시지 입력") 'success) "    "
+    (concat "  " (al-label (if normal "i 입력 시작" "C-c 3 메시지 입력") 'success) "    "
             (cond (normal "") (al-sending "전송 중")
                   ((not al-session) "C-c g 재연결")
                   (busy (format "Enter 대기열 추가 (%d건)    M-Enter 현재 작업에 추가 지시" (or (plist-get host :queued-input-count) 0)))

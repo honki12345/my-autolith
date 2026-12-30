@@ -2,6 +2,10 @@
 
 Emacs 30.1 이상에서 로컬 Autolith World에 연결한다. 패키지 디렉터리를 load-path에 추가하고 (require 'autolith)로 불러온다. Doom에서는 autolith.el 파일을 autoload 대상으로 지정해도 된다.
 
+* 대시보드와 창 이동
+M-x autolith-dashboard 또는 채널에서 C-c h로 전체 프로젝트를 연다. n/p로 항목을 이동하고 Enter로 선택한다. 채널에서 C-c 다음에 숫자를 누른다. 1은 채널, 2는 본문, 3은 바로 입력, 4는 활동이다. 숨겨진 패널은 72열 이상에서 열 수 있다.
+
+터미널에서는 ./al-chat 또는 ./al-chat 채널ID 로 연다. 터미널 Emacs에서 같은 World를 사용한다. C-c 2 후 p로 이전 버튼을 고르고 Enter로 실행 내역을 펼친다. C-x C-c로 종료한다.
 * 대화
 M-x autolith로 프로젝트를 열고 채널을 선택한다. 대화에서 m으로 입력창에 돌아간다. Evil 일반 모드에서는 i를 눌러 입력한다. 예문 위에 바로 작성하고 Enter로 보낸다.
 

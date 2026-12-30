@@ -1,0 +1,12 @@
+;;; terminal.el --- Standalone terminal entry -*- lexical-binding: t; -*-
+(menu-bar-mode -1)
+(xterm-mouse-mode 1)
+(setq inhibit-startup-screen t)
+(let ((id (getenv "AL_TERMINAL_CHANNEL")))
+  (unless (string-empty-p id)
+    (letrec ((visit (lambda ()
+                      (advice-remove 'al-draw-home visit)
+                      (if (al-find id al-directory) (run-at-time 0 nil #'al-visit id)
+                        (message "채널을 찾지 못했어: %s" id)))))
+      (advice-add 'al-draw-home :after visit))))
+(autolith-dashboard)
